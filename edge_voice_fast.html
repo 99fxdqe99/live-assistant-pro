@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edge 自然语音引擎</title>
+  <style>
+    body {
+      margin: 0; padding: 14px 16px;
+      background: #0f131e; color: #f1f5f9;
+      font-family: "Microsoft YaHei UI", sans-serif;
+      font-size: 12.5px;
+    }
+    h3 { margin: 0 0 6px; font-size: 14px; color: #38bdf8; }
+    .status { font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 8px; }
+    .ok { color: #34d399; }
+    button {
+      background: #0a84ff; color: #fff; border: none;
+      border-radius: 8px; padding: 6px 12px; font-weight: bold; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h3>🌐 Edge 在线自然语音引擎</h3>
+  <div class="status" id="status">正在加载微软自然音色...</div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button onclick="speakText('自然语音已激活，欢迎大哥来到直播间！', 'Xiaoxiao')">🔊 点我测试出声</button>
+    <span id="lastSpoken" style="color:#ffd60a;font-size:11.5px;"></span>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const lastEl = document.getElementById('lastSpoken');
+    let voices = [];
+
+    function loadVoices() {
+      const all = window.speechSynthesis.getVoices();
+      voices = all.filter(v => v.lang.toLowerCase().startsWith('zh'));
+      if (voices.length === 0) voices = all;
+      const natCount = voices.filter(v => v.name.includes('Online') || v.name.includes('Natural')).length;
+      statusEl.innerHTML = `<span class="ok">已就绪！共 ${voices.length} 个中文音色（含 ${natCount} 个自然音色）。最小化即可后台播报。</span>`;
+    }
+
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function pickVoiceByKeyword(kw) {
+      if (!voices.length) return null;
+      if (kw) {
+        const match = voices.find(v => v.name.toLowerCase().includes(kw.toLowerCase()) && (v.name.includes('Online') || v.name.includes('Natural')));
+        if (match) return match;
+        const loose = voices.find(v => v.name.toLowerCase().includes(kw.toLowerCase()));
+        if (loose) return loose;
+      }
+      return voices.find(v => v.name.includes('Online') || v.name.includes('Natural')) || voices[0];
+    }
+
+    function speakText(text, voiceKey, excited = false, done = null) {
+      if (!text) return;
+      if (!voices.length) loadVoices();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoiceByKeyword(voiceKey);
+      if (v) u.voice = v;
+      u.rate = excited ? 1.18 : 1.1;
+      u.pitch = excited ? 1.12 : 1;
+      lastEl.textContent = `播报(${v ? v.name.split(' ')[1] || v.name : '默认'}): ${text.slice(0, 12)}`;
+      window._activeUtterance = u;
+      let finished = false;
+      let timer = null;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        if (timer) clearTimeout(timer);
+        if (done) done();
+      };
+      if (done) {
+        u.onend = finishOnce;
+        u.onerror = finishOnce;
+        timer = setTimeout(finishOnce, 15000);
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    let inFlight = false;
+    async function speechDone() {
+      try { await fetch('/done', { cache: 'no-store' }); } catch (e) {}
+      finally { inFlight = false; }
+    }
+
+    setInterval(async () => {
+      if (inFlight || window.speechSynthesis.speaking) return;
+      inFlight = true;
+      let handedOff = false;
+      try {
+        const res = await fetch('/next', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.text) {
+          handedOff = true;
+          try { speakText(data.text, data.voice || '', data.excited === true, speechDone); }
+          catch (e) { await speechDone(); }
+        }
+      } catch (e) {}
+      finally { if (!handedOff) inFlight = false; }
+    }, 150);
+  </script>
+</body>
+</html>

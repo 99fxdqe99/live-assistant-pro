@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>全场景零错字直播测试台 · LiveAssistantPro (8769)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #111319; color: #f5f5f7; padding: 14px; }
+  .wrap { max-width: 1260px; margin: 0 auto; display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  .card { background: #1a1d26; border: 1px solid #2b3040; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  h2 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .sec-title { font-size: 12px; color: #9ca3af; font-weight: 700; margin-top: 2px; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #2c3140; }
+  .ok { background: #14532d; color: #86efac; }
+  .bad { background: #7f1d1d; color: #fca5a5; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  input, select { background: #0e1015; color: #fff; border: 1px solid #353b4d; border-radius: 7px; padding: 6px 9px; font-size: 12px; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  button:hover { filter: brightness(1.12); }
+  button.green { background: #059669; }
+  button.warn { background: #d97706; }
+  button.pink { background: #db2777; }
+  button.purple { background: #7c3aed; }
+  button.gray { background: #374151; }
+  .chip { background: #262b38; color: #cbd5e1; border: 1px solid #384054; padding: 4px 8px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+  .chip:hover { background: #334155; color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .stat { background: #0e1015; border: 1px solid #262b38; border-radius: 8px; padding: 8px; text-align: center; }
+  .stat b { display: block; font-size: 18px; color: #60a5fa; }
+  .stat span { font-size: 11px; color: #9ca3af; }
+  .log { height: 220px; overflow-y: auto; background: #0b0d12; border: 1px solid #242936; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.65; }
+  .item { border-bottom: 1px dashed #1e2330; padding: 2px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h2>
+      <span>📺 全场景零错字直播测试台（网页直推 8769）</span>
+      <span id="statusBadge" class="badge bad">未连接 8769</span>
+    </h2>
+
+    <div class="sec-title">1. 一键综合剧本压测（英文+中文入场 / 关注 / 点赞 / 加队 / 提问 / 多种礼物 / 榜单倒计时）</div>
+    <div class="row">
+      <button class="purple" onclick="runFullScenario()">🚀 一键全场景自动连演（约25秒）</button>
+      <button class="gray" onclick="stopScenario()">⏹ 停止连演</button>
+      <button onclick="batchEnglishEntry()">👋 批量英文名入场 (5人)</button>
+      <button class="warn" onclick="batchGifts()">🎁 连刷 6 种礼物</button>
+      <button class="green" onclick="pushScene(620)">📊 同步榜单 + 10:20</button>
+      <button class="warn" onclick="pushScene(35)">⏱ 最后35秒冲刺</button>
+    </div>
+
+    <div class="sec-title">2. 快速切换观众昵称（点一下切换，英文/中文都有）</div>
+    <div class="row" id="viewerChips"></div>
+
+    <div class="row">
+      <input id="viewer" value="Alex" placeholder="观众昵称" style="width:140px">
+      <button onclick="sendChat(v('viewer') + ' 来了')">👋 进房</button>
+      <button class="pink" onclick="sendChat(v('viewer') + ' 关注了主播')">❤️ 关注</button>
+      <button class="pink" onclick="sendChat(v('viewer') + ' 点赞了')">👍 点赞</button>
+      <button class="green" onclick="sendChat(v('viewer') + '：加入四川队')">🏳 加入四川队</button>
+      <button class="green" onclick="sendChat(v('viewer') + '：加入广东队')">🏳 加入广东队</button>
+      <button class="green" onclick="sendChat(v('viewer') + '：加入内蒙古队')">🏳 加入内蒙队</button>
+    </div>
+
+    <div class="sec-title">3. 弹幕与问答测试</div>
+    <div class="row">
+      <input id="chatText" value="你吃了吗" placeholder="输入弹幕内容..." style="flex:1">
+      <button onclick="sendChat(v('viewer') + '：' + v('chatText'))">💬 发送弹幕</button>
+    </div>
+    <div class="row">
+      <button onclick="sendChat(v('viewer') + '：你吃了吗')">你吃了吗</button>
+      <button onclick="sendChat(v('viewer') + '：你吃了吗？')">你吃了吗？</button>
+      <button onclick="sendChat(v('viewer') + '：主播你到底几岁呀')">几岁</button>
+      <button onclick="sendChat(v('viewer') + '：你好吗主播')">你好吗主播</button>
+      <button onclick="sendChat(v('viewer') + '：今天累不累呀')">累不累</button>
+      <button onclick="sendChat(v('viewer') + '：四川排第几')">四川排第几</button>
+      <button onclick="sendChat(v('viewer') + '：怎么玩呀')">怎么玩</button>
+      <button onclick="sendChat(v('viewer') + '：声音好好听')">夸好听</button>
+    </div>
+
+    <div class="sec-title">4. 抖音全档位礼物测试</div>
+    <div class="row">
+      <select id="giftName" style="min-width:150px">
+        <option value="小心心">小心心 (0.1元)</option>
+        <option value="棒棒糖">棒棒糖 (0.1元)</option>
+        <option value="魔方">魔方 (1元)</option>
+        <option value="大啤酒">大啤酒 (0.2元)</option>
+        <option value="红色仙女棒">红色仙女棒 (游戏)</option>
+        <option value="绿色仙女棒">绿色仙女棒 (游戏扣分)</option>
+        <option value="魔法镜">魔法镜 (1.9元)</option>
+        <option value="能量电池">能量电池 (10元)</option>
+        <option value="爱的爆炸">爱的爆炸 (19.9元)</option>
+        <option value="神秘空投">神秘空投 (52元)</option>
+        <option value="告白气球">告白气球 (52元)</option>
+        <option value="跑车">跑车 (120元)</option>
+        <option value="超能喷射">超能喷射 (100元神龙)</option>
+        <option value="大火箭">大火箭 (1000元)</option>
+        <option value="抖音一号">抖音一号 (1000元)</option>
+        <option value="嘉年华">嘉年华 (3000元)</option>
+      </select>
+      <input id="giftCount" type="number" value="1" min="1" style="width:65px">
+      <button class="warn" onclick="sendGift()">🎁 送出礼物</button>
+    </div>
+
+    <div class="sec-title">推流记录（网页发给 8769 的原字）</div>
+    <div id="log" class="log"></div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>🧠 助手实时状态与后台日志</span>
+      <button class="gray" onclick="refreshStatus()">刷新</button>
+    </h2>
+    <div class="stats">
+      <div class="stat"><b id="stGuests">0</b><span>进房</span></div>
+      <div class="stat"><b id="stGifts">0</b><span>礼物</span></div>
+      <div class="stat"><b id="stTimer">-</b><span>倒计时(秒)</span></div>
+      <div class="stat"><b id="stTop">-</b><span>榜一省份</span></div>
+      <div class="stat"><b id="stFeed">0</b><span>直推数</span></div>
+    </div>
+    <div class="sec-title">助手实时日志（/logs 最新 60 条，实时核对有没有乱说）</div>
+    <div id="serverLogs" class="log" style="height: 360px;">等待连接 LiveAssistantPro.exe ...</div>
+    <pre id="statusJson" style="background:#0b0d12;border:1px solid #242936;padding:8px;border-radius:8px;font-size:11px;line-height:1.45;white-space:pre-wrap;margin:0;height:130px;overflow:auto;">等待检测...</pre>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8769';
+const presetViewers = ['Alex', 'Jessica', 'LIDE', 'Happy', 'Tom666', 'Kimi_99', '快乐小马', '黄八天', '张总', '李姐', '用户8842'];
+let scenarioTimers = [];
+
+(function initChips() {
+  const box = document.getElementById('viewerChips');
+  presetViewers.forEach(name => {
+    const el = document.createElement('span');
+    el.className = 'chip';
+    el.textContent = name;
+    el.onclick = () => { document.getElementById('viewer').value = name; };
+    box.appendChild(el);
+  });
+})();
+
+const v = id => document.getElementById(id).value.trim();
+
+function appendLog(txt) {
+  const el = document.getElementById('log');
+  const d = document.createElement('div');
+  d.className = 'item';
+  d.textContent = new Date().toLocaleTimeString() + '  ' + txt;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function post(path, data) {
+  try {
+    const r = await fetch(API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const j = await r.json();
+    appendLog('[' + path + '] ' + JSON.stringify(data) + ' -> ' + JSON.stringify(j));
+    refreshStatus();
+  } catch (e) {
+    appendLog('[连接失败] 请先打开 LiveAssistantPro.exe：' + e.message);
+  }
+}
+
+function sendChat(line) {
+  if (!line) return;
+  post('/feed/chat', { text: line });
+}
+
+function sendGift(viewer, gift, count) {
+  post('/feed/gift', {
+    viewer: viewer || v('viewer') || '老板',
+    gift: gift || v('giftName'),
+    count: count || parseInt(v('giftCount') || '1', 10)
+  });
+}
+
+function pushScene(sec) {
+  post('/feed/timer', { sec: sec || 620 });
+  post('/feed/rank', { lines: ['1 四川 28000', '2 广东 22500', '3 内蒙古 19800', '4 广西 15000'] });
+}
+
+function batchEnglishEntry() {
+  ['Alex', 'Jessica', 'LIDE', 'Happy', 'Tom666'].forEach((name, idx) => {
+    setTimeout(() => sendChat(name + ' 来了'), idx * 550);
+  });
+}
+
+function batchGifts() {
+  const list = [
+    ['Alex', '棒棒糖', 5],
+    ['Jessica', '魔方', 1],
+    ['LIDE', '红色仙女棒', 2],
+    ['Happy', '能量电池', 1],
+    ['Tom666', '跑车', 1],
+    ['黄八天', '嘉年华', 1]
+  ];
+  list.forEach((g, idx) => {
+    setTimeout(() => sendGift(g[0], g[1], g[2]), idx * 1400);
+  });
+}
+
+function stopScenario() {
+  scenarioTimers.forEach(id => clearTimeout(id));
+  scenarioTimers = [];
+  appendLog('⏹ 已停止自动连演');
+}
+
+function runFullScenario() {
+  stopScenario();
+  appendLog('🚀 开始全场景综合测试...');
+  const steps = [
+    [0, () => pushScene(620)],
+    [400, () => sendChat('Alex 来了')],
+    [1300, () => sendChat('Jessica 来了')],
+    [2200, () => sendChat('LIDE 来了')],
+    [3200, () => sendChat('Alex 关注了主播')],
+    [4400, () => sendChat('Jessica 点赞了')],
+    [5600, () => sendChat('Alex：加入四川队')],
+    [7000, () => sendChat('Jessica：加入广东队')],
+    [8400, () => sendChat('LIDE：加入内蒙古队')],
+    [10000, () => sendChat('Alex：你吃了吗')],
+    [12000, () => sendChat('Jessica：主播你到底几岁呀')],
+    [14000, () => sendChat('LIDE：你好吗主播')],
+    [16000, () => sendGift('Alex', '棒棒糖', 5)],
+    [18200, () => sendGift('Jessica', '魔方', 1)],
+    [20400, () => sendGift('LIDE', '魔法镜', 1)],
+    [22600, () => sendGift('Happy', '超能喷射', 1)],
+    [24800, () => sendChat('Tom666：四川排第几')]
+  ];
+  steps.forEach(([ms, fn]) => scenarioTimers.push(setTimeout(fn, ms)));
+}
+
+async function refreshStatus() {
+  const badge = document.getElementById('statusBadge');
+  try {
+    const [sr, lr] = await Promise.all([fetch(API + '/status'), fetch(API + '/logs')]);
+    const j = await sr.json();
+    const l = await lr.json();
+    badge.className = 'badge ok';
+    badge.textContent = '🟢 已直连 8769 · 盯屏=' + (j.running ? '开' : '关');
+    document.getElementById('stGuests').textContent = j.guests;
+    document.getElementById('stGifts').textContent = j.gifts;
+    document.getElementById('stTimer').textContent = j.timerSec >= 0 ? j.timerSec : '-';
+    document.getElementById('stTop').textContent = j.topProvince || '-';
+    document.getElementById('stFeed').textContent = j.directFeed;
+    document.getElementById('statusJson').textContent = JSON.stringify(j, null, 2);
+    const box = document.getElementById('serverLogs');
+    box.innerHTML = '';
+    (l.logs || []).forEach(line => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.textContent = line;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  } catch {
+    badge.className = 'badge bad';
+    badge.textContent = '🔴 未连接 8769（请先打开 LiveAssistantPro.exe）';
+  }
+}
+
+refreshStatus();
+setInterval(refreshStatus, 1800);
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+config.json
+token_usage.log
+voices/
+*.exe
+*.zip

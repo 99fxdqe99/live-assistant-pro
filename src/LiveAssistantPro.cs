@@ -335,10 +335,14 @@ namespace LiveAssistantPro
         public string LlmPersona { get; set; }
         public string FishApiKey { get; set; }
         public string FishModelId { get; set; }
+        public string FishModelId2 { get; set; }
         public string FishExcitedModelId { get; set; }
         public string GptSovitsUrl { get; set; }
         public string GptSovitsRefWav { get; set; }
         public string GptSovitsRefText { get; set; }
+        public string GptSovitsUrl2 { get; set; }
+        public string GptSovitsRefWav2 { get; set; }
+        public string GptSovitsRefText2 { get; set; }
 
         public AppConfig()
         {
@@ -364,10 +368,14 @@ namespace LiveAssistantPro
             LlmPersona = "你是一个热情幽默的抖音直播助播，用简短口语（15字以内）自然接话，不要照读观众原话。";
             FishApiKey = "";
             FishModelId = "";
+            FishModelId2 = "";
             FishExcitedModelId = "";
             GptSovitsUrl = "http://127.0.0.1:9880";
             GptSovitsRefWav = "";
             GptSovitsRefText = "";
+            GptSovitsUrl2 = "";
+            GptSovitsRefWav2 = "";
+            GptSovitsRefText2 = "";
         }
     }
 
@@ -387,7 +395,7 @@ namespace LiveAssistantPro
     public class VoiceEntry
     {
         public string Label;
-        public string Engine; // "local", "edge", "azure"
+        public string Engine; // "local", "edge", "clone"
         public int LocalIdx;
         public string VoiceKey;
     }
@@ -1498,12 +1506,22 @@ namespace LiveAssistantPro
             var tbFishId = new TextBox { Text = _cfg.FishModelId, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
             var tbSovUrl = new TextBox { Text = _cfg.GptSovitsUrl, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
             var tbSovWav = new TextBox { Text = _cfg.GptSovitsRefWav, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
-            var tbSovTxt = new TextBox { Text = _cfg.GptSovitsRefText, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 12) };
+            var tbSovTxt = new TextBox { Text = _cfg.GptSovitsRefText, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 8) };
             st.Children.Add(new TextBlock { Text = "云端 Fish Audio API Key (零显卡推荐):", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbFishKey);
-            st.Children.Add(new TextBlock { Text = "云端 Fish 音色 Model ID:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbFishId);
-            st.Children.Add(new TextBlock { Text = "或 本地 GPT-SoVITS 接口地址:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovUrl);
-            st.Children.Add(new TextBlock { Text = "本地参考女声 WAV 路径 (15秒):", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovWav);
-            st.Children.Add(new TextBlock { Text = "本地参考女声说了什么文字:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovTxt);
+            st.Children.Add(new TextBlock { Text = "声线1 Fish 音色 Model ID (留空则声线1不可用):", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbFishId);
+            st.Children.Add(new TextBlock { Text = "或 声线1 本地 GPT-SoVITS 接口地址:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovUrl);
+            st.Children.Add(new TextBlock { Text = "声线1 本地参考女声 WAV 路径 (15秒):", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovWav);
+            st.Children.Add(new TextBlock { Text = "声线1 参考女声说了什么文字:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovTxt);
+            st.Children.Add(new TextBlock { Text = "6. 🎙 声线2 独立音色（留空则沿用声线1配置）", Foreground = HexBrush("#BF5AF2"), FontWeight = FontWeights.Bold, Margin = new Thickness(0, 4, 0, 4) });
+            var tbFishId2 = new TextBox { Text = _cfg.FishModelId2, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
+            var tbSovUrl2 = new TextBox { Text = _cfg.GptSovitsUrl2, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
+            var tbSovWav2 = new TextBox { Text = _cfg.GptSovitsRefWav2, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
+            var tbSovTxt2 = new TextBox { Text = _cfg.GptSovitsRefText2, Height = 24, Background = HexBrush("#252B3B"), Foreground = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 0, 0, 4) };
+            st.Children.Add(new TextBlock { Text = "声线2 Fish 音色 Model ID:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbFishId2);
+            st.Children.Add(new TextBlock { Text = "声线2 本地 GPT-SoVITS 接口地址:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovUrl2);
+            st.Children.Add(new TextBlock { Text = "声线2 本地参考 WAV 路径:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovWav2);
+            st.Children.Add(new TextBlock { Text = "声线2 参考音频文字:", Foreground = HexBrush("#A1A1A6"), FontSize = 11 }); st.Children.Add(tbSovTxt2);
+            st.Children.Add(new TextBlock { Text = "说明：动态问答与普通播报都会使用主界面当前选中的音色。", Foreground = HexBrush("#8E8E93"), FontSize = 11, Margin = new Thickness(0, 4, 0, 8) });
 
             var btnSave = MakeBtn("💾 保存全部配置", "#30D158", "#051B0C");
             btnSave.Click += (s, e) =>
@@ -1513,6 +1531,8 @@ namespace LiveAssistantPro
                 _cfg.LlmApiUrl = tbLlmUrl.Text.Trim(); _cfg.LlmApiKey = tbLlmKey.Text.Trim(); _cfg.LlmModel = tbLlmModel.Text.Trim(); _cfg.LlmPersona = tbLlmPersona.Text.Trim();
                 _cfg.FishApiKey = tbFishKey.Text.Trim(); _cfg.FishModelId = tbFishId.Text.Trim();
                 _cfg.GptSovitsUrl = tbSovUrl.Text.Trim(); _cfg.GptSovitsRefWav = tbSovWav.Text.Trim(); _cfg.GptSovitsRefText = tbSovTxt.Text.Trim();
+                _cfg.FishModelId2 = tbFishId2.Text.Trim();
+                _cfg.GptSovitsUrl2 = tbSovUrl2.Text.Trim(); _cfg.GptSovitsRefWav2 = tbSovWav2.Text.Trim(); _cfg.GptSovitsRefText2 = tbSovTxt2.Text.Trim();
                 SaveConfig();
                 AppendLog("已保存话术、AI大脑与声音克隆配置！", "#30D158");
                 dlg.Close();
@@ -2788,21 +2808,37 @@ namespace LiveAssistantPro
             return 1;
         }
 
-        private static string GetActiveCloneModelId(bool excited = false)
+        private static VoiceEntry GetSelectedVoice()
         {
-            var ve = _voiceEntries.Count > 0
-                ? _voiceEntries[Math.Max(0, Math.Min(_cfg.VoiceSelectedIndex, _voiceEntries.Count - 1))]
-                : null;
-            if (ve != null && ve.Engine == "clone" && !string.IsNullOrEmpty(ve.VoiceKey) && ve.VoiceKey != "clone")
-                return ve.VoiceKey;
-            return (excited && !string.IsNullOrEmpty(_cfg.FishExcitedModelId)) ? _cfg.FishExcitedModelId : _cfg.FishModelId;
+            if (_voiceEntries == null || _voiceEntries.Count == 0) return null;
+            return _voiceEntries[Math.Max(0, Math.Min(_cfg.VoiceSelectedIndex, _voiceEntries.Count - 1))];
         }
 
-        private static string GetCloneCacheDir(string modelId)
+        private static string GetActiveCloneSlot()
         {
-            if (modelId == "VOICE_CLONE_MODEL_2")
+            var ve = GetSelectedVoice();
+            return ve != null && ve.Engine == "clone" ? ve.VoiceKey : null;
+        }
+
+        private static string GetActiveCloneModelId(bool excited = false)
+        {
+            var ve = GetSelectedVoice();
+            if (ve != null && ve.Engine == "clone")
+            {
+                if (ve.VoiceKey == "VOICE_CLONE_MODEL_2")
+                    return !string.IsNullOrWhiteSpace(_cfg.FishModelId2) ? _cfg.FishModelId2.Trim() : (_cfg.FishModelId ?? "");
+                return _cfg.FishModelId ?? "";
+            }
+            return excited && !string.IsNullOrWhiteSpace(_cfg.FishExcitedModelId)
+                ? _cfg.FishExcitedModelId.Trim()
+                : (_cfg.FishModelId ?? "");
+        }
+
+        private static string GetCloneCacheDir(string cloneSlot)
+        {
+            if (cloneSlot == "VOICE_CLONE_MODEL_2")
                 return System.IO.Path.Combine(BaseDir, "voices", "cache_voice_2");
-            if (modelId == "VOICE_CLONE_MODEL_1")
+            if (cloneSlot == "VOICE_CLONE_MODEL_1")
                 return System.IO.Path.Combine(BaseDir, "voices", "cache_male");
             return System.IO.Path.Combine(BaseDir, "voices", "fish_cache");
         }
@@ -2811,7 +2847,7 @@ namespace LiveAssistantPro
         {
             string modelId = GetActiveCloneModelId(excited);
             if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(modelId)) return false;
-            string cacheDir = GetCloneCacheDir(modelId);
+            string cacheDir = GetCloneCacheDir(GetActiveCloneSlot());
             string keyHash = BitConverter.ToString(System.Security.Cryptography.MD5.Create().ComputeHash(Encoding.UTF8.GetBytes(modelId + "|" + text))).Replace("-", "");
             string cacheFile = System.IO.Path.Combine(cacheDir, keyHash + ".wav");
             if (File.Exists(cacheFile) && new FileInfo(cacheFile).Length > 1000) return true;
@@ -4040,7 +4076,7 @@ namespace LiveAssistantPro
                     _welcomeCooldown["follow:" + fname] = DateTime.UtcNow;
                 }
                 tag = "[❤️ 感谢关注]"; hex = "#FF375F"; priority = 1;
-                wavDir = GetActiveCloneModelId() == "VOICE_CLONE_MODEL_1"
+                wavDir = GetActiveCloneSlot() == "VOICE_CLONE_MODEL_1"
                     ? WelcomeDir
                     : System.IO.Path.Combine(Voice2Root, "04_进房欢迎");
                 speak = _cfg.FollowTpl.Replace("{name}", fname);
@@ -4261,6 +4297,57 @@ namespace LiveAssistantPro
             t.Start();
         }
 
+        private static bool TryEnqueueEdgeSpeech(string text, VoiceEntry voice, bool excited)
+        {
+            if (voice == null || voice.Engine != "edge") return false;
+            if (!_cfg.MonitorOn && !(_cfg.LiveDevId >= 0 && _cfg.LiveDevId != _cfg.MonitorDevId)) return false;
+            _edgeQueue.Enqueue(new EdgeSpeech { Text = text, Voice = voice.VoiceKey, Excited = excited });
+            AppendLog("[🔊 音色路由] Edge · " + voice.Label, "#64D2FF");
+            return true;
+        }
+
+        private static byte[] SynthesizeLocalWav(Windows.Media.SpeechSynthesis.SpeechSynthesizer synth, string text, VoiceEntry voice, bool excited)
+        {
+            if (voice == null || _localVoices.Count == 0) return null;
+            int localIndex = voice.Engine == "local" ? voice.LocalIdx : Math.Min(1, Math.Max(0, _localVoices.Count - 1));
+            synth.Voice = _localVoices[Math.Max(0, Math.Min(localIndex, _localVoices.Count - 1))];
+            if (Windows.Foundation.Metadata.ApiInformation.IsPropertyPresent(
+                "Windows.Media.SpeechSynthesis.SpeechSynthesizerOptions", "AudioPitch"))
+            {
+                try
+                {
+                    synth.Options.AudioPitch = excited ? 1.12 : 1.0;
+                    synth.Options.SpeakingRate = excited ? 1.08 : 1.0;
+                }
+                catch (ArgumentException) { }
+            }
+            AppendLog("[🔊 音色路由] Windows 本地 · " + voice.Label, "#64D2FF");
+            var stream = AwaitOp(synth.SynthesizeTextToStreamAsync(text));
+            try
+            {
+                using (var reader = new DataReader(stream.GetInputStreamAt(0)))
+                {
+                    uint length = (uint)stream.Size;
+                    AwaitOp(reader.LoadAsync(length));
+                    byte[] buffer = new byte[length];
+                    reader.ReadBytes(buffer);
+                    return buffer;
+                }
+            }
+            finally { stream.Dispose(); }
+        }
+
+        private static byte[] FetchSelectedCloneWav(string text, bool excited)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            string modelId = GetActiveCloneModelId(excited);
+            byte[] wav = null;
+            if (!string.IsNullOrWhiteSpace(_cfg.FishApiKey) && !string.IsNullOrWhiteSpace(modelId))
+                wav = FetchFishAudioWav(text, excited);
+            if (wav == null) wav = FetchGptSovitsWav(text);
+            return wav;
+        }
+
         private static void StartSpeechWorker()
         {
             var t = new Thread(() =>
@@ -4286,16 +4373,27 @@ namespace LiveAssistantPro
                         Thread.Sleep(65);
                         try
                         {
-                            // Viewer answers use local clone cache / domestic GPT-SoVITS / Fish Audio, then cloned Voice 2 female WAVs (never mechanical TTS).
+                            // 动态问答与普通播报统一遵循界面当前音色；克隆链路保留精准问答与本地录音兜底。
                             if (task.DirectReply)
                             {
                                 if (task.ExpiresAtUtc != DateTime.MinValue && DateTime.UtcNow > task.ExpiresAtUtc) continue;
-                                byte[] answer = FetchFishAudioWav(task.SpeakText, task.Excited);
-                                if (answer == null && !string.IsNullOrEmpty(_cfg.GptSovitsUrl))
-                                    answer = FetchGptSovitsWav(task.SpeakText);
+                                var selectedVoice = GetSelectedVoice();
+                                if (selectedVoice != null && selectedVoice.Engine == "edge")
+                                {
+                                    TryEnqueueEdgeSpeech(task.SpeakText, selectedVoice, task.Excited);
+                                    continue;
+                                }
+                                if (selectedVoice != null && selectedVoice.Engine == "local")
+                                {
+                                    byte[] localAnswer = SynthesizeLocalWav(synth, task.SpeakText, selectedVoice, task.Excited);
+                                    if (localAnswer != null) RouteWavBytes(localAnswer, 1.0f);
+                                    continue;
+                                }
+                                AppendLog("[🔊 音色路由] 克隆 · " + (selectedVoice != null ? selectedVoice.Label : "默认声线"), "#BF5AF2");
+                                byte[] answer = FetchSelectedCloneWav(task.SpeakText, task.Excited);
                                 if (answer == null && !string.IsNullOrEmpty(task.FallbackSpeakText))
-                                    answer = FetchFishAudioWav(task.FallbackSpeakText, task.Excited);
-                                if (answer == null && GetActiveCloneModelId(task.Excited) != "VOICE_CLONE_MODEL_1")
+                                    answer = FetchSelectedCloneWav(task.FallbackSpeakText, task.Excited);
+                                if (answer == null && GetActiveCloneSlot() != "VOICE_CLONE_MODEL_1")
                                 {
                                     string qaDir = System.IO.Path.Combine(Voice2Root, "06_精准问答专属");
                                     string normSpk = StripPunctuation(task.SpeakText);
@@ -4313,7 +4411,7 @@ namespace LiveAssistantPro
                                 if (answer != null)
                                     RouteWavBytes(answer);
                                 else if (task.UseWav && !string.IsNullOrEmpty(task.WavDir) && Directory.Exists(task.WavDir)
-                                    && (GetActiveCloneModelId(task.Excited) == "VOICE_CLONE_MODEL_1"
+                                    && (GetActiveCloneSlot() == "VOICE_CLONE_MODEL_1"
                                         || (!task.WavDir.StartsWith(WelcomeDir, StringComparison.OrdinalIgnoreCase) && !task.WavDir.StartsWith(GiftDir, StringComparison.OrdinalIgnoreCase))))
                                 {
                                     string localWav = PickCategoryWav(task.WavDir, task.WavKeyword);
@@ -4329,8 +4427,8 @@ namespace LiveAssistantPro
                                     AppendLog("[公屏克隆待补] " + task.SpeakText, "#FF9F0A");
                                 continue;
                             }
-                            string activeModel = GetActiveCloneModelId(task.Excited);
-                            bool isVoice1 = activeModel == "VOICE_CLONE_MODEL_1";
+                            string activeSlot = GetActiveCloneSlot();
+                            bool isVoice1 = activeSlot == "VOICE_CLONE_MODEL_1";
                             bool allowLocalCategoryWav = isVoice1
                                 || (!string.IsNullOrEmpty(task.WavDir) && (task.WavDir.StartsWith(Voice2Root, StringComparison.OrdinalIgnoreCase) || task.WavDir.StartsWith(MassiveVoice2Root, StringComparison.OrdinalIgnoreCase)));
                             bool hasLocalWav = allowLocalCategoryWav && task.UseWav && !string.IsNullOrEmpty(task.WavDir) && Directory.Exists(task.WavDir) && Directory.GetFiles(task.WavDir, "*.wav").Length > 0;
@@ -4338,23 +4436,17 @@ namespace LiveAssistantPro
 
                             if (!string.IsNullOrEmpty(task.SpeakText))
                             {
-                                var ve = _voiceEntries[Math.Max(0, Math.Min(_cfg.VoiceSelectedIndex, _voiceEntries.Count - 1))];
-                                bool useLocalFallback = false;
-                                if (ve.Engine == "edge")
+                                var ve = GetSelectedVoice();
+                                if (ve != null && ve.Engine == "edge")
                                 {
-                                    if (_cfg.MonitorOn || (_cfg.LiveDevId >= 0 && _cfg.LiveDevId != _cfg.MonitorDevId))
-                                    {
-                                        _edgeQueue.Enqueue(new EdgeSpeech { Text = task.SpeakText, Voice = ve.VoiceKey, Excited = task.Excited });
-                                        spokeDynamic = true;
-                                    }
+                                    spokeDynamic = TryEnqueueEdgeSpeech(task.SpeakText, ve, task.Excited);
                                 }
-                                else if (ve.Engine == "clone")
+                                else if (ve != null && ve.Engine == "clone")
                                 {
-                                    byte[] wav = !string.IsNullOrEmpty(_cfg.FishApiKey) && !string.IsNullOrEmpty(_cfg.FishModelId)
-                                        ? FetchFishAudioWav(task.SpeakText, task.Excited)
-                                        : FetchGptSovitsWav(task.SpeakText);
+                                    AppendLog("[🔊 音色路由] 克隆 · " + ve.Label, "#BF5AF2");
+                                    byte[] wav = FetchSelectedCloneWav(task.SpeakText, task.Excited);
                                     if (wav == null && !string.IsNullOrEmpty(task.FallbackSpeakText))
-                                        wav = FetchFishAudioWav(task.FallbackSpeakText, task.Excited);
+                                        wav = FetchSelectedCloneWav(task.FallbackSpeakText, task.Excited);
                                     if (wav != null)
                                     {
                                         RouteWavBytes(wav);
@@ -4369,31 +4461,14 @@ namespace LiveAssistantPro
                                         AppendLog("[⏭ 宁缺毋滥] 克隆接口暂不可达，跳过本次播报（绝不切机械音）", "#8E8E93");
                                     }
                                 }
-                                if (ve.Engine == "local" || useLocalFallback)
+                                else if (ve != null && ve.Engine == "local")
                                 {
-                                    int lIdx = ve.Engine == "local" ? ve.LocalIdx : Math.Min(1, Math.Max(0, _localVoices.Count - 1));
-                                    synth.Voice = _localVoices[Math.Max(0, Math.Min(lIdx, _localVoices.Count - 1))];
-                                    if (Windows.Foundation.Metadata.ApiInformation.IsPropertyPresent(
-                                        "Windows.Media.SpeechSynthesis.SpeechSynthesizerOptions", "AudioPitch"))
+                                    byte[] buf = SynthesizeLocalWav(synth, task.SpeakText, ve, task.Excited);
+                                    if (buf != null)
                                     {
-                                        try
-                                        {
-                                            synth.Options.AudioPitch = task.Excited ? 1.12 : 1.0;
-                                            synth.Options.SpeakingRate = task.Excited ? 1.08 : 1.0;
-                                        }
-                                        catch (ArgumentException) { }
-                                    }
-                                    var st = AwaitOp(synth.SynthesizeTextToStreamAsync(task.SpeakText));
-                                    using (var dr = new DataReader(st.GetInputStreamAt(0)))
-                                    {
-                                        uint len = (uint)st.Size;
-                                        AwaitOp(dr.LoadAsync(len));
-                                        byte[] buf = new byte[len];
-                                        dr.ReadBytes(buf);
                                         RouteWavBytes(buf, 1.0f);
+                                        spokeDynamic = true;
                                     }
-                                    st.Dispose();
-                                    spokeDynamic = true;
                                 }
                             }
                             if (!spokeDynamic && hasLocalWav)
@@ -4410,7 +4485,7 @@ namespace LiveAssistantPro
                                 }
                             }
                             // 拟人化自然停顿：仅当使用 voice_2 声线时插入其专属笑声/咳嗽/喝水声，绝不跨声线串音
-                            if (activeModel == "VOICE_CLONE_MODEL_2" && ++_speechTurnCount % 20 == 0 && Directory.Exists(EmotionDir) && VisitorWelcomes.IsEmpty && SupporterWelcomes.IsEmpty && DirectReplies.IsEmpty && Volatile.Read(ref _pendingGiftSpeech) == null)
+                            if (activeSlot == "VOICE_CLONE_MODEL_2" && ++_speechTurnCount % 20 == 0 && Directory.Exists(EmotionDir) && VisitorWelcomes.IsEmpty && SupporterWelcomes.IsEmpty && DirectReplies.IsEmpty && Volatile.Read(ref _pendingGiftSpeech) == null)
                             {
                                 var ems = Directory.GetFiles(EmotionDir, "*.wav");
                                 if (ems.Length > 0)
@@ -4588,15 +4663,16 @@ namespace LiveAssistantPro
         {
             try
             {
-                string modelId = GetActiveCloneModelId(excited);
-                string cacheDir = GetCloneCacheDir(modelId);
+                string modelId = (GetActiveCloneModelId(excited) ?? "").Trim();
+                if (string.IsNullOrWhiteSpace(modelId) || string.IsNullOrWhiteSpace(_cfg.FishApiKey)) return null;
+                string cacheDir = GetCloneCacheDir(GetActiveCloneSlot());
                 Directory.CreateDirectory(cacheDir);
                 string keyHash = BitConverter.ToString(System.Security.Cryptography.MD5.Create().ComputeHash(Encoding.UTF8.GetBytes(modelId + "|" + text))).Replace("-", "");
                 string cacheFile = System.IO.Path.Combine(cacheDir, keyHash + ".wav");
                 if (File.Exists(cacheFile)) return File.ReadAllBytes(cacheFile);
                 string legacyFile = System.IO.Path.Combine(BaseDir, "voices", "fish_cache", keyHash + ".wav");
                 if (File.Exists(legacyFile)) return File.ReadAllBytes(legacyFile);
-                if (DateTime.Now < _fishCooldownUntil || string.IsNullOrWhiteSpace(_cfg.FishApiKey)) return null;
+                if (DateTime.Now < _fishCooldownUntil) return null;
 
                 var js = new JavaScriptSerializer();
                 var payload = new { text = text, reference_id = modelId, format = "wav" };
@@ -4624,10 +4700,14 @@ namespace LiveAssistantPro
         {
             try
             {
-                if (string.IsNullOrEmpty(_cfg.GptSovitsUrl) || string.IsNullOrEmpty(_cfg.GptSovitsRefWav)) return null;
-                string url = _cfg.GptSovitsUrl.TrimEnd('/') + "/tts?text=" + Uri.EscapeDataString(text)
-                    + "&text_lang=zh&ref_audio_path=" + Uri.EscapeDataString(_cfg.GptSovitsRefWav)
-                    + "&prompt_lang=zh&prompt_text=" + Uri.EscapeDataString(_cfg.GptSovitsRefText ?? "");
+                bool useSlot2 = GetActiveCloneSlot() == "VOICE_CLONE_MODEL_2";
+                string baseUrl = useSlot2 && !string.IsNullOrWhiteSpace(_cfg.GptSovitsUrl2) ? _cfg.GptSovitsUrl2 : _cfg.GptSovitsUrl;
+                string refWav = useSlot2 && !string.IsNullOrWhiteSpace(_cfg.GptSovitsRefWav2) ? _cfg.GptSovitsRefWav2 : _cfg.GptSovitsRefWav;
+                string refText = useSlot2 && !string.IsNullOrWhiteSpace(_cfg.GptSovitsRefWav2) ? (_cfg.GptSovitsRefText2 ?? "") : (_cfg.GptSovitsRefText ?? "");
+                if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(refWav)) return null;
+                string url = baseUrl.Trim().TrimEnd('/') + "/tts?text=" + Uri.EscapeDataString(text)
+                    + "&text_lang=zh&ref_audio_path=" + Uri.EscapeDataString(refWav)
+                    + "&prompt_lang=zh&prompt_text=" + Uri.EscapeDataString(refText);
                 var resp = _directHttp.GetAsync(url).GetAwaiter().GetResult();
                 if (resp.IsSuccessStatusCode) return resp.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
             }

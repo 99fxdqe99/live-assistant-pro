@@ -20,8 +20,12 @@
   "LlmPersona": "你是直播间的热情助播，用简短接地气的口语自然互动。",
   "FishApiKey": "",
   "FishModelId": "",
+  "FishModelId2": "",
   "FishExcitedModelId": "",
   "GptSovitsUrl": "http://127.0.0.1:9880",
   "GptSovitsRefWav": "",
-  "GptSovitsRefText": ""
+  "GptSovitsRefText": "",
+  "GptSovitsUrl2": "",
+  "GptSovitsRefWav2": "",
+  "GptSovitsRefText2": ""
 }
